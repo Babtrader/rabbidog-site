@@ -84,11 +84,18 @@ def analyze(portfolio: dict) -> dict:
     }
 
 
+def order_cost(quantity: int, price: float, account: str) -> tuple[float, float, float]:
+    """Montant, courtage et total, tous arrondis au centime comme le plan affiché."""
+    amount = round(quantity * price, 2)
+    fee = commission(amount, account)
+    return amount, fee, round(amount + fee, 2)
+
+
 def max_affordable_quantity(price: float, budget: float, account: str) -> int:
     quantity = int(budget // price) if price > 0 else 0
     while quantity > 0:
-        amount = quantity * price
-        if amount + commission(amount, account) <= budget + 1e-9:
+        _, _, total = order_cost(quantity, price, account)
+        if total <= budget + 1e-9:
             return quantity
         quantity -= 1
     return 0
@@ -111,12 +118,14 @@ def build_plan(portfolio: dict, analysis: dict) -> dict:
             reasons.append("non éligible au PEA")
         quantity = max_affordable_quantity(item["price_eur"], budget, account)
         if quantity < 1:
-            reasons.append("prix d'une part entière supérieur au versement mensuel")
+            if item["price_eur"] > budget:
+                reasons.append("prix d'une part entière supérieur au versement mensuel")
+            else:
+                reasons.append("courtage trop élevé pour acheter une part avec ce versement")
         if reasons:
             blocked.append({"symbol": item["symbol"], "name": item["name"], "reasons": reasons})
             continue
-        amount = round(quantity * item["price_eur"], 2)
-        fee = commission(amount, account)
+        amount, fee, total = order_cost(quantity, item["price_eur"], account)
         candidates.append(
             {
                 "symbol": item["symbol"],
@@ -129,8 +138,8 @@ def build_plan(portfolio: dict, analysis: dict) -> dict:
                 "price_eur": item["price_eur"],
                 "amount_eur": amount,
                 "fee_eur": fee,
-                "total_eur": round(amount + fee, 2),
-                "leftover_eur": round(budget - amount - fee, 2),
+                "total_eur": total,
+                "leftover_eur": round(budget - total, 2),
             }
         )
 
@@ -199,6 +208,8 @@ def render_text(portfolio: dict, analysis: dict, plan: dict) -> str:
         )
     if plan["cash_eur"] is None:
         lines.append("- Cash : non visible sur la capture, à confirmer dans Saxo avant tout ordre.")
+    else:
+        lines.append(f"- Cash disponible : {euro(plan['cash_eur'])}.")
     lines.append(f"- Exécution : {plan['execution']}.")
     lines.append("")
     lines.append("Lignes écartées ce mois-ci")
@@ -238,6 +249,10 @@ def render_html(portfolio: dict, analysis: dict, plan: dict) -> str:
         f"<li><strong>{item['symbol']}</strong> : {', '.join(item['reasons'])}</li>"
         for item in plan["blocked"]
     )
+    if plan["cash_eur"] is None:
+        cash_html = '<p class="note">Le cash n\'est pas visible sur la capture. Il doit être confirmé dans Saxo avant toute décision.</p>'
+    else:
+        cash_html = f'<p class="note">Cash disponible : {euro(plan["cash_eur"])}.</p>'
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -273,7 +288,7 @@ def render_html(portfolio: dict, analysis: dict, plan: dict) -> str:
   </table>
   <h2>Plan pour {euro(plan['budget_eur'])}</h2>
   {plan_html}
-  <p class="note">Le cash n'est pas visible sur la capture. Il doit être confirmé dans Saxo avant toute décision.</p>
+  {cash_html}
   <h2>Lignes écartées</h2>
   <ul>{blocked}</ul>
   <p class="note">Règle de calcul, pas un conseil en investissement personnalisé. Risque de perte en capital.</p>

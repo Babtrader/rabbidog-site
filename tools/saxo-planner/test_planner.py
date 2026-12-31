@@ -1,6 +1,14 @@
 import unittest
 
-from planner import analyze, build_plan, commission, load_portfolio, max_affordable_quantity
+from planner import (
+    analyze,
+    build_plan,
+    commission,
+    load_portfolio,
+    max_affordable_quantity,
+    order_cost,
+    render_html,
+)
 from pathlib import Path
 
 
@@ -37,6 +45,47 @@ class PlannerTests(unittest.TestCase):
         self.assertIn("LOCK-2650", blocked)
         self.assertIn("STLAP", blocked)
         self.assertIn("PUST", blocked)
+
+    def test_affordability_uses_rounded_order_cost(self) -> None:
+        # 3 × 16,0014 = 48,0042, arrondi à 48,00 €. Sur un CTO, le courtage est de 2 €.
+        price = 16.0014
+        self.assertEqual(order_cost(3, price, "CTO"), (48.0, 2.0, 50.0))
+        self.assertEqual(max_affordable_quantity(price, 50, "CTO"), 3)
+
+    def test_fee_block_reason_is_not_the_share_price(self) -> None:
+        portfolio = {
+            "monthly_deposit_eur": 50,
+            "preferred_account": "CTO",
+            "cash_eur": None,
+            "positions": [
+                {
+                    "symbol": "FEE",
+                    "name": "Titre sous le versement",
+                    "isin": "FR0000000000",
+                    "sleeve": "europe_index",
+                    "pea_eligible": True,
+                    "locked": False,
+                    "review": False,
+                    "value_eur": 49,
+                    "pnl_eur": 0,
+                    "price_eur": 49.0,
+                }
+            ],
+        }
+        plan = build_plan(portfolio, analyze(portfolio))
+        self.assertIsNone(plan["order"])
+        self.assertEqual(
+            plan["blocked"][0]["reasons"],
+            ["courtage trop élevé pour acheter une part avec ce versement"],
+        )
+
+    def test_html_shows_known_cash(self) -> None:
+        portfolio = dict(self.portfolio)
+        portfolio["cash_eur"] = 50
+        plan = build_plan(portfolio, self.analysis)
+        html = render_html(portfolio, self.analysis, plan)
+        self.assertIn("Cash disponible : 50,00 €.", html)
+        self.assertNotIn("Le cash n'est pas visible", html)
 
 
 if __name__ == "__main__":
