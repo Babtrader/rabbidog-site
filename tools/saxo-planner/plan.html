@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan mensuel Saxo</title>
+  <style>
+    body { font-family: sans-serif; margin: 1rem; color: #1b1b1b; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 0.4rem; vertical-align: top; }
+    td:nth-child(3), td:nth-child(4), td:nth-child(5),
+    th:nth-child(3), th:nth-child(4), th:nth-child(5) { white-space: nowrap; }
+    .note { color: #444; }
+    .label { display: none; }
+    @media (max-width: 640px) {
+      body { margin: 0.75rem; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid #ddd; padding: 0.6rem 0; }
+      td { border: 0; padding: 0.15rem 0; white-space: normal; }
+      td:nth-child(1) { font-weight: 700; }
+      .label { display: inline; font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Plan mensuel Saxo</h1>
+  <p>Lecture seule. Aucun ordre n'est transmis. Cours du 2026-12-31.</p>
+  <p>Positions : 1 251,00 €. Plus-value latente affichée : 454,00 €.</p>
+  <table>
+    <thead><tr><th>Code</th><th>Nom</th><th>Valeur</th><th>Poids</th><th>Plus-value</th></tr></thead>
+    <tbody><tr><td>PUST</td><td>Amundi PEA Nasdaq-100 UCITS ETF</td><td><span class="label">Valeur : </span>415,00 €</td><td><span class="label">Poids : </span>33,2 %</td><td><span class="label">Plus-value : </span>211,00 €</td></tr><tr><td>ESE</td><td>BNP Paribas Easy S&P 500 UCITS ETF</td><td><span class="label">Valeur : </span>245,00 €</td><td><span class="label">Poids : </span>19,6 %</td><td><span class="label">Plus-value : </span>114,00 €</td></tr><tr><td>EWLD</td><td>Amundi MSCI World Dist UCITS ETF</td><td><span class="label">Valeur : </span>210,00 €</td><td><span class="label">Poids : </span>16,8 %</td><td><span class="label">Plus-value : </span>88,00 €</td></tr><tr><td>LOCK-2650</td><td>Air Liquide Prime de Fidélité</td><td><span class="label">Valeur : </span>186,00 €</td><td><span class="label">Poids : </span>14,9 %</td><td><span class="label">Plus-value : </span>24,00 €</td></tr><tr><td>ETZ</td><td>BNP Paribas Easy Stoxx Europe 600 UCITS ETF</td><td><span class="label">Valeur : </span>109,00 €</td><td><span class="label">Poids : </span>8,7 %</td><td><span class="label">Plus-value : </span>37,00 €</td></tr><tr><td>TTE</td><td>TotalEnergies SE</td><td><span class="label">Valeur : </span>80,00 €</td><td><span class="label">Poids : </span>6,4 %</td><td><span class="label">Plus-value : </span>17,00 €</td></tr><tr><td>STLAP</td><td>Stellantis N.V.</td><td><span class="label">Valeur : </span>6,00 €</td><td><span class="label">Poids : </span>0,5 %</td><td><span class="label">Plus-value : </span>-37,00 €</td></tr></tbody>
+  </table>
+  <h2>Plan pour 50,00 €</h2>
+  <p><strong>Acheter 2 parts de ETZ</strong> (BNP Paribas Easy Stoxx Europe 600 UCITS ETF, ISIN FR0011550193) sur le compte PEA.</p><p>Poche renforcée : indice actions Europe (8,7 %). Montant estimé 43,73 €, courtage 0,22 €, total 43,95 €, reliquat 6,05 €.</p>
+  <p class="note">Le cash n'est pas visible sur la capture. Il doit être confirmé dans Saxo avant toute décision.</p>
+  <h2>Lignes écartées</h2>
+  <ul><li><strong>PUST</strong> : prix d'une part entière supérieur au versement mensuel</li><li><strong>LOCK-2650</strong> : ligne non négociable, ligne à revoir avant tout nouvel achat, prix d'une part entière supérieur au versement mensuel</li><li><strong>TTE</strong> : prix d'une part entière supérieur au versement mensuel</li><li><strong>STLAP</strong> : ligne à revoir avant tout nouvel achat</li></ul>
+  <p class="note">Règle de calcul, pas un conseil en investissement personnalisé. Risque de perte en capital.</p>
+</body>
+</html>
